@@ -121,7 +121,7 @@ Typical chain on a new dataset:
 ```bash
 uv run src/run.py detect dataset=ekas-hill
 uv run src/run.py track dataset=ekas-hill
-uv run src/run.py extract-outlines dataset=ekas-hill
+uv run src/run.py extract-outlines dataset=ekas-hill   # optional and slow, but gives more precise positions and iceberg sizes
 uv run src/run.py georeference dataset=ekas-hill
 uv run src/run.py circulation dataset=ekas-hill
 uv run src/run.py visualize dataset=ekas-hill draw_outlines=true

@@ -57,6 +57,9 @@ class VisualizationConfig:
     start_index: int = 0
     seq_length_limit: Optional[int] = None
     show_images: bool = False
+    # Draw only icebergs that appear in at least this many of the selected
+    # frames (1 = all); hides one-frame tracks and short fragments
+    min_track_length: int = 1
 
     # Size of the images, video and GIF as a percentage of the source
     # resolution; None = 100, lowered by make_gif (see Visualizer.GIF_QUALITY)
@@ -301,6 +304,18 @@ class Visualizer:
         if missing:
             logger.warning(f"Skipped {missing} frames without "
                            f"{self.annotation_source} annotations")
+
+        min_len = self.config.min_track_length
+        if min_len > 1:
+            counts = {}
+            for icebergs in selection.values():
+                for iceberg_id in icebergs:
+                    counts[iceberg_id] = counts.get(iceberg_id, 0) + 1
+            keep = {i for i, n in counts.items() if n >= min_len}
+            selection = {frame: {i: d for i, d in icebergs.items() if i in keep}
+                         for frame, icebergs in selection.items()}
+            logger.info(f"Kept {len(keep)} of {len(counts)} icebergs that "
+                        f"appear in at least {min_len} frames")
         return selection, image_ext
 
     def _get_object_color(self, object_id):

@@ -19,6 +19,7 @@ tracers have full coverage; only trusted outlines feed the size split.
 """
 
 import logging
+import re
 from dataclasses import dataclass
 from typing import Dict, Optional
 
@@ -291,7 +292,14 @@ def outline_key(frame, iceberg_id):
 
     Deliberately DIFFERENT from helpers.emb_key (zero-padded '000123_45'):
     existing outline files use this format, so do not unify them.
+    Frame names such as '_MG_6953' map to their trailing digits, as in
+    helpers.load_mot_tracks.
     """
+    if isinstance(frame, str) and not frame.isdigit():
+        match = re.search(r"(\d+)$", frame)
+        if match is None:
+            raise ValueError(f"Cannot extract a frame number from '{frame}'")
+        frame = match.group(1)
     return f"{int(frame)}_{int(iceberg_id)}"
 
 

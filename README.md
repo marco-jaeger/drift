@@ -60,15 +60,37 @@ uv sync
 
 ## Data and Models
 
-The time-lapse images, annotations, trained detection and embedding models,
-and the detections and tracks of all sequences used in the paper are available
-on Zenodo: [doi.org/10.5281/zenodo.23809054](https://doi.org/10.5281/zenodo.23809054).
-The archives unpack into the `data/`, `models/`, and `results/` folders of this
-repository, so the pipeline runs on them without changes:
+The trained models and the dataset of the paper are on Zenodo:
+[doi.org/10.5281/zenodo.23809054](https://doi.org/10.5281/zenodo.23809054).
+Download and unpack them inside the repository folder, so they land in
+`models/`, `data/`, and `results/`.
+
+**Models only** (to run DRIFT on your own images, 0.2 GB):
 
 ```bash
-for f in ekas-hill-train ekas-hill ekas-fjord eqip-sermia models detections_tracks embeddings; do
-  unzip "$f.zip"
+cd drift
+curl -L -o models.zip "https://zenodo.org/records/23809055/files/models.zip?download=1"
+unzip models.zip
+```
+
+Put your images into `data/<name>/<sequence>/images/`. Georeferencing also needs
+a calibrated camera model (`data/<name>/camera.json`), and an optional water mask
+(`data/<name>/mask.jpg`) removes detections on land and glacier ice (see
+[docs](docs/pipeline.md)). For the EKaS hill camera, both files are in
+`ekas-hill.zip`:
+
+```bash
+curl -L -o ekas-hill.zip "https://zenodo.org/records/23809055/files/ekas-hill.zip?download=1"
+unzip -j ekas-hill.zip data/ekas-hill/camera.json data/ekas-hill/mask.jpg -d data/<name>/
+```
+
+**Models and data** (to reproduce the paper, 7.2 GB):
+
+```bash
+cd drift
+for f in models ekas-hill-train ekas-hill ekas-fjord eqip-sermia detections_tracks embeddings; do
+  curl -L -o "$f.zip" "https://zenodo.org/records/23809055/files/$f.zip?download=1"
+  unzip -q "$f.zip"
 done
 ```
 
